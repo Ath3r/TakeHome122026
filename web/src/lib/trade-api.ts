@@ -11,3 +11,14 @@ export async function getTrades(): Promise<Trade[]> {
   if (!response.ok) throw new Error(`Unable to load trades (${response.status})`);
   return response.json();
 }
+
+/** The trade with this id, or null when the API reports 404. Other failures throw to the error boundary. */
+export async function getTrade(id: string): Promise<Trade | null> {
+  const response = await fetch(new URL(`/api/trades/${encodeURIComponent(id)}`, tradeApiOrigin), {
+    cache: "no-store",
+  });
+
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Unable to load trade (${response.status})`);
+  return response.json();
+}
