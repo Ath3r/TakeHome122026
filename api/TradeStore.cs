@@ -25,4 +25,12 @@ public sealed class TradeStore
 
         return snapshot.OrderByDescending(trade => trade.CreatedAt).ToArray();
     }
+
+    public Trade? Find(Guid id)
+    {
+        lock (_gate)
+        {
+            return _trades.GetValueOrDefault(id);
+        }
+    }
 }
