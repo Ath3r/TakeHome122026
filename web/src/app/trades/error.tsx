@@ -1,11 +1,18 @@
 "use client";
 
-export default function TradesError({ reset }: { reset: () => void }) {
+import { useEffect } from "react";
+
+export default function TradesError({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
     <main>
       <h1>Trade Management</h1>
       <p role="alert" className="error">Unable to load trades. Check the API is running and try again.</p>
-      <button type="button" onClick={reset}>Try again</button>
+      {/* retry() re-fetches the segment's server data; reset() would only re-render the stale error. */}
+      <button type="button" onClick={() => retry()}>Try again</button>
     </main>
   );
 }
