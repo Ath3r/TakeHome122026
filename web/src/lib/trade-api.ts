@@ -1,7 +1,40 @@
 import "server-only";
-import type { Trade } from "./trade";
+import type { ApiResult, ProblemDetails, Trade } from "./trade";
 
 export const tradeApiOrigin = process.env.TRADE_API_ORIGIN ?? "http://localhost:5050";
+
+/**
+ * Sends a mutation to the API and returns its real status with either the parsed body or the
+ * ProblemDetails it sent. Never throws: an unreachable API becomes a 502 problem, so callers
+ * can always show the user what happened.
+ */
+async function mutate<T>(path: string, init: RequestInit): Promise<ApiResult<T>> {
+  let response: Response;
+  try {
+    response = await fetch(new URL(path, tradeApiOrigin), { ...init, cache: "no-store" });
+  } catch {
+    return {
+      ok: false,
+      status: 502,
+      problem: { status: 502, title: "Trade API unavailable", detail: "The trade service could not be reached." },
+    };
+  }
+
+  if (response.ok) return { ok: true, status: response.status, data: await response.json() };
+  return { ok: false, status: response.status, problem: await readProblem(response) };
+}
+
+async function readProblem(response: Response): Promise<ProblemDetails> {
+  try {
+    return await response.json();
+  } catch {
+    return { status: response.status, title: response.statusText || `Request failed (${response.status})` };
+  }
+}
+
+export function closeTrade(id: string) {
+  return mutate<Trade>(`/api/trades/${encodeURIComponent(id)}/close`, { method: "PATCH" });
+}
 
 export async function getTrades(): Promise<Trade[]> {
   // Trades change on every create/close, so never serve this from the Data Cache:
