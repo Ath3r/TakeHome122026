@@ -92,6 +92,32 @@ label {
 .success {
   color: #067647;
 }
+.create-form .row {
+  align-items: flex-start;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 120px;
+}
+.create-form .row button {
+  /* line the button up with the inputs, below the 13px labels */
+  margin-top: 21px;
+}
+.create-form p {
+  margin: 14px 0 0;
+}
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: #b42318;
+}
+.field-error {
+  color: #b42318;
+  font-weight: 400;
+  font-size: 12px;
+}
 .close-control p {
   margin: 6px 0 0;
   font-size: 13px;
