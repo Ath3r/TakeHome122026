@@ -21,6 +21,18 @@ public static class TradeEndpoints
             return Results.Created($"/api/trades/{trade.Id}", trade);
         });
 
+        trades.MapPatch("/{id:guid}/close", (Guid id, TradeStore store) =>
+        {
+            var result = store.Close(id);
+            return result.Outcome switch
+            {
+                CloseOutcome.Closed => Results.Ok(result.Trade),
+                CloseOutcome.AlreadyClosed => Results.Problem(statusCode: StatusCodes.Status409Conflict,
+                    title: "Trade already closed", detail: $"Trade {id} is already closed."),
+                _ => TradeNotFound(id),
+            };
+        });
+
         return app;
     }
 

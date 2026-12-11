@@ -46,4 +46,28 @@ public sealed class TradeStore
             return _trades.GetValueOrDefault(id);
         }
     }
+
+    /// <summary>
+    /// Closes an open trade. The status check and the write happen under the same lock, so when
+    /// several requests race to close the same trade exactly one sees it open and succeeds.
+    /// </summary>
+    public CloseResult Close(Guid id)
+    {
+        lock (_gate)
+        {
+            if (!_trades.TryGetValue(id, out var trade))
+                return new CloseResult(CloseOutcome.NotFound, null);
+
+            if (trade.Status == TradeStatus.Closed)
+                return new CloseResult(CloseOutcome.AlreadyClosed, trade);
+
+            var closed = trade with { Status = TradeStatus.Closed };
+            _trades[id] = closed;
+            return new CloseResult(CloseOutcome.Closed, closed);
+        }
+    }
 }
+
+public enum CloseOutcome { Closed, NotFound, AlreadyClosed }
+
+public readonly record struct CloseResult(CloseOutcome Outcome, Trade? Trade);
