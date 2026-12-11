@@ -32,6 +32,16 @@ async function readProblem(response: Response): Promise<ProblemDetails> {
   }
 }
 
+export type CreateTradeInput = { symbol: string; side: string; quantity: number | null; price: number | null };
+
+export function createTrade(input: CreateTradeInput) {
+  return mutate<Trade>("/api/trades", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
 export function closeTrade(id: string) {
   return mutate<Trade>(`/api/trades/${encodeURIComponent(id)}/close`, { method: "PATCH" });
 }

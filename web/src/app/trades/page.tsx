@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { formatTradeTime } from "../../lib/trade";
 import { getTrades } from "../../lib/trade-api";
 import CloseButton from "./close-button";
+import CreateTradeForm from "./create-trade-form";
 
 export default async function TradesPage() {
   await connection();
@@ -13,9 +14,13 @@ export default async function TradesPage() {
       <h1>Trade Management</h1>
       <p>View and manage trades.</p>
       <section className="panel">
+        <h2>New trade</h2>
+        <CreateTradeForm />
+      </section>
+      <section className="panel">
         <h2>Trades</h2>
         {trades.length === 0 ? (
-          <p>No trades yet.</p>
+          <p>No trades yet. Use the form above to create the first one.</p>
         ) : (
           <div className="table-wrap">
             <table>

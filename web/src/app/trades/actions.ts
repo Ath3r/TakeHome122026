@@ -2,7 +2,23 @@
 
 import { revalidatePath } from "next/cache";
 import type { ApiResult, Trade } from "../../lib/trade";
-import { closeTrade } from "../../lib/trade-api";
+import { closeTrade, createTrade } from "../../lib/trade-api";
+
+/** Forwards the form to the API unchanged; the API validates and its 400 errors go back to the form. */
+export async function createTradeAction(formData: FormData): Promise<ApiResult<Trade>> {
+  const text = (name: string) => String(formData.get(name) ?? "");
+  const amount = (name: string) => (text(name).trim() === "" ? null : Number(text(name)));
+
+  const result = await createTrade({
+    symbol: text("symbol"),
+    side: text("side"),
+    quantity: amount("quantity"),
+    price: amount("price"),
+  });
+
+  if (result.ok) revalidatePath("/trades");
+  return result;
+}
 
 export async function closeTradeAction(id: string): Promise<ApiResult<Trade>> {
   const result = await closeTrade(id);
