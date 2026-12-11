@@ -32,7 +32,7 @@ export default async function TradesPage() {
               </thead>
               <tbody>
                 {trades.map((trade) => (
-                  <tr key={trade.symbol}>
+                  <tr key={trade.id}>
                     <td><Link href={`/trades/${trade.id}`}>{trade.symbol}</Link></td>
                     <td>{trade.side}</td>
                     <td>{trade.quantity}</td>
