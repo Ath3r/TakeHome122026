@@ -39,7 +39,7 @@ export default async function TradesPage() {
                     <td>{trade.price}</td>
                     <td><span className={trade.status === "Closed" ? "badge closed" : "badge"}>{trade.status}</span></td>
                     <td><time dateTime={trade.createdAt}>{formatTradeTime(trade.createdAt)}</time></td>
-                    <td>{trade.status === "Open" && <CloseButton id={trade.id} />}</td>
+                    <td><CloseButton trade={trade} /></td>
                   </tr>
                 ))}
               </tbody>

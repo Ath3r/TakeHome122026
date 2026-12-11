@@ -1,4 +1,5 @@
 import { formatTradeTime, type Trade } from "../../../lib/trade";
+import CloseButton from "../close-button";
 
 export default function TradeDetail({ trade }: { trade: Trade }) {
   return (
@@ -16,6 +17,7 @@ export default function TradeDetail({ trade }: { trade: Trade }) {
         <dt>Created</dt>
         <dd><time dateTime={trade.createdAt}>{formatTradeTime(trade.createdAt)}</time></dd>
       </dl>
+      <CloseButton trade={trade} />
     </section>
   );
 }

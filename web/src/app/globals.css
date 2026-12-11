@@ -92,6 +92,13 @@ label {
 .success {
   color: #067647;
 }
+.close-control p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.close-control .error {
+  padding: 6px 8px;
+}
 .table-wrap {
   overflow-x: auto;
 }

@@ -1,35 +1,46 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { problemMessage, type Trade } from "../../lib/trade";
+import { closeTradeAction } from "./actions";
 
-export default function CloseButton({ id }: { id: string }) {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+type Feedback = { kind: "success" | "error"; text: string } | null;
 
-  async function closeTrade() {
-    setPending(true);
-    setMessage("");
+/**
+ * Close control for one trade. It stays mounted when the trade becomes closed so that its
+ * feedback survives the refresh, e.g. a 409 "already closed" message after the row flips to Closed.
+ */
+export default function CloseButton({ trade }: { trade: Pick<Trade, "id" | "status"> }) {
+  const [pending, startTransition] = useTransition();
+  const [feedback, setFeedback] = useState<Feedback>(null);
+  // After a 404 there is nothing left to close, so retrying is pointless.
+  const [gone, setGone] = useState(false);
 
-    try {
-      const response = await fetch(`/api/trades/${id}/close`, { method: "PATCH" });
-      if (!response.ok) throw new Error("Unable to close trade.");
-      setMessage("Trade closed.");
-      router.refresh();
-    } catch {
-      setMessage("Unable to close trade.");
-    } finally {
-      setPending(false);
-    }
+  function close() {
+    setFeedback(null);
+    startTransition(async () => {
+      const result = await closeTradeAction(trade.id);
+      setGone(!result.ok && result.status === 404);
+      setFeedback(
+        result.ok
+          ? { kind: "success", text: "Trade closed." }
+          : { kind: "error", text: problemMessage(result.problem) },
+      );
+    });
   }
 
   return (
-    <>
-      <button type="button" onClick={closeTrade} disabled={pending}>
-        {pending ? "Closing…" : "Close"}
-      </button>
-      {message && <p role="status">{message}</p>}
-    </>
+    <div className="close-control">
+      {trade.status === "Open" && !gone && (
+        <button type="button" onClick={close} disabled={pending}>
+          {pending ? "Closing…" : "Close"}
+        </button>
+      )}
+      {feedback && (
+        <p role={feedback.kind === "error" ? "alert" : "status"} className={feedback.kind}>
+          {feedback.text}
+        </p>
+      )}
+    </div>
   );
 }
