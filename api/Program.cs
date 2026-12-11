@@ -8,7 +8,7 @@ var app = builder.Build();
 var trades = SeedData.Create();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
-app.MapGet("/api/trades", () => Results.Ok(trades.OrderBy(t => t.CreatedAt.ToString("dd/MM/yyyy")).ToArray()));
+app.MapGet("/api/trades", () => Results.Ok(trades.OrderByDescending(t => t.CreatedAt).ToArray()));
 
 // TODO: GET /api/trades/{id}
 // TODO: POST /api/trades
