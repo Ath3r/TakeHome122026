@@ -26,7 +26,7 @@ export function problemMessage(problem: ProblemDetails) {
   return problem.title ?? problem.detail ?? "Something went wrong. Try again.";
 }
 
-const tradeTime =new Intl.DateTimeFormat("en-GB", {
+const tradeTime = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
   timeStyle: "short",
   timeZone: "UTC",
@@ -34,4 +34,17 @@ const tradeTime =new Intl.DateTimeFormat("en-GB", {
 
 export function formatTradeTime(createdAt: string) {
   return `${tradeTime.format(new Date(createdAt))} UTC`;
+}
+
+const quantityFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 8 });
+const priceFormat = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 8 });
+
+/** 10000 -> "10,000" */
+export function formatQuantity(quantity: number) {
+  return quantityFormat.format(quantity);
+}
+
+/** 1.1 -> "1.10", 191.255 -> "191.255" */
+export function formatPrice(price: number) {
+  return priceFormat.format(price);
 }

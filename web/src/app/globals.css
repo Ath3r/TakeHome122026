@@ -55,8 +55,14 @@ button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+button,
 input,
 select {
+  font: inherit;
+}
+input,
+select {
+  background: white;
   padding: 9px;
   border: 1px solid #bdc8d7;
   border-radius: 6px;
@@ -104,6 +110,7 @@ label {
 }
 .create-form .row button {
   /* line the button up with the inputs, below the 13px labels */
+  align-self: flex-start;
   margin-top: 21px;
 }
 .create-form p {
@@ -127,6 +134,27 @@ select[aria-invalid="true"] {
 }
 .table-wrap {
   overflow-x: auto;
+}
+a {
+  color: #185abd;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 32px;
+  margin: 0 0 20px;
+}
+.details dt {
+  color: #536174;
+  font-weight: 600;
+}
+.details dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 .muted {
   color: #536174;
