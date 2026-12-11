@@ -26,6 +26,19 @@ public sealed class TradeStore
         return snapshot.OrderByDescending(trade => trade.CreatedAt).ToArray();
     }
 
+    public Trade Add(NewTrade newTrade)
+    {
+        var trade = new Trade(Guid.NewGuid(), newTrade.Symbol, newTrade.Side, newTrade.Quantity, newTrade.Price,
+            TradeStatus.Open, DateTimeOffset.UtcNow);
+
+        lock (_gate)
+        {
+            _trades.Add(trade.Id, trade);
+        }
+
+        return trade;
+    }
+
     public Trade? Find(Guid id)
     {
         lock (_gate)

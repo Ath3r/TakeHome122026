@@ -11,6 +11,16 @@ public static class TradeEndpoints
         trades.MapGet("/{id:guid}", (Guid id, TradeStore store) =>
             store.Find(id) is { } trade ? Results.Ok(trade) : TradeNotFound(id));
 
+        trades.MapPost("/", (CreateTradeRequest request, TradeStore store) =>
+        {
+            var (newTrade, errors) = TradeValidation.Validate(request);
+            if (newTrade is null)
+                return Results.ValidationProblem(errors, title: "The trade is invalid.");
+
+            var trade = store.Add(newTrade);
+            return Results.Created($"/api/trades/{trade.Id}", trade);
+        });
+
         return app;
     }
 
